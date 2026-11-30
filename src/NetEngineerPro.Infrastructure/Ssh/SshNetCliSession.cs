@@ -5,6 +5,7 @@ using NetEngineerPro.Core.Protocols;
 using NetEngineerPro.Core.Services;
 using Renci.SshNet;
 using Renci.SshNet.Common;
+using SshException = NetEngineerPro.Core.Protocols.SshException;
 
 namespace NetEngineerPro.Infrastructure.Ssh;
 
