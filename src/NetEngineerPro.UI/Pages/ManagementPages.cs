@@ -218,9 +218,9 @@ public sealed class SshPage : PageBase
             Children.Add(libPanel); Children.Add(bottom); Children.Add(_out);
             _in.KeyDown += async (_, e) =>
             {
-                if (e.Key == Key.Enter) { e.Handled = true; await SendAsync(); }
-                else if (e.Key == Key.Up && _history.Count > 0) { _hi = Math.Max(0, _hi - 1); _in.Text = _history[_hi]; _in.CaretIndex = _in.Text.Length; }
-                else if (e.Key == Key.Down && _history.Count > 0) { _hi = Math.Min(_history.Count, _hi + 1); _in.Text = _hi < _history.Count ? _history[_hi] : ""; }
+                if (e.Key == System.Windows.Input.Key.Enter) { e.Handled = true; await SendAsync(); }
+                else if (e.Key == System.Windows.Input.Key.Up && _history.Count > 0) { _hi = Math.Max(0, _hi - 1); _in.Text = _history[_hi]; _in.CaretIndex = _in.Text.Length; }
+                else if (e.Key == System.Windows.Input.Key.Down && _history.Count > 0) { _hi = Math.Min(_history.Count, _hi + 1); _in.Text = _hi < _history.Count ? _history[_hi] : ""; }
             };
             Append($"NetEngineer Pro SSH · {d.Hostname} ({d.ManagementIp}) · {d.Vendor} {d.Model}{(d.Origin == DataOrigin.Simulated ? "  [SIMULATED DEVICE]" : "")}\n");
             Loaded += async (_, _) => await ConnectAsync();

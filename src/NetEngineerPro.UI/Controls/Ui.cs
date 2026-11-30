@@ -104,7 +104,7 @@ public static class Ui
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(labelWidth) });
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         var l = Text(label, 13, false, "TextMuted"); g.Children.Add(l);
-        Grid.SetColumn(control, 1); g.Children.Add(control);
+        System.Windows.Controls.Grid.SetColumn(control, 1); g.Children.Add(control);
         return g;
     }
 

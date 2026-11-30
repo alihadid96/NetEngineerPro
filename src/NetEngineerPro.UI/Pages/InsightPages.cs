@@ -72,7 +72,7 @@ public sealed class AssistantPage : PageBase
     public AssistantPage()
     {
         _scroll = new ScrollViewer { Content = _chat, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Height = 500 };
-        _q.KeyDown += async (_, e) => { if (e.Key == Key.Enter) await AskAsync(_q.Text); };
+        _q.KeyDown += async (_, e) => { if (e.Key == System.Windows.Input.Key.Enter) await AskAsync(_q.Text); };
         var examples = new WrapPanel();
         foreach (var x in NetEngineerAssistant.ExampleQuestions.Take(12)) { var b = Ui.Button(x, async () => await AskAsync(x)); b.FontSize = 11.5; examples.Children.Add(b); }
         Content = Ui.Scroll(Ui.Col(
