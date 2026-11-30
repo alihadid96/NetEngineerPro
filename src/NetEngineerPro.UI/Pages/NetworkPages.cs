@@ -28,6 +28,8 @@ public sealed class TopologyPage : PageBase
     readonly ComboBox _site = new() { Width = 160 };
     TopologyGraph? _graph;
     readonly Dictionary<string, Border> _nodes = new();
+    ScrollViewer _scroll = null!;
+    bool _fitted;
 
     public TopologyPage()
     {
@@ -35,7 +37,7 @@ public sealed class TopologyPage : PageBase
         _canvas.SetResourceReference(Panel.BackgroundProperty, "Surface");
         _endpoints.Checked += async (_, _) => await RefreshAsync(); _endpoints.Unchecked += async (_, _) => await RefreshAsync();
         _site.SelectionChanged += async (_, _) => { if (IsLoaded) await RefreshAsync(); };
-        var scroll = new ScrollViewer { Content = _canvas, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        var scroll = _scroll = new ScrollViewer { Content = _canvas, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         scroll.PreviewMouseWheel += (_, e) => { if (Keyboard.Modifiers == ModifierKeys.Control) { var f = e.Delta > 0 ? 1.1 : 0.9; _zoom.ScaleX = _zoom.ScaleY = Math.Clamp(_zoom.ScaleX * f, 0.3, 3); e.Handled = true; } };
         var legend = Ui.Row(Line("Ok", false), Ui.Text("Healthy  ", 12), Line("Error", false), Ui.Text("Failed  ", 12), Line("Warn", false), Ui.Text("Congested/warning  ", 12), Line("TextMuted", true), Ui.Text("Redundant (STP blocked)  ", 12), Line("Accent", true), Ui.Text("Inferred / unverified", 12));
         Content = new DockPanel
@@ -67,6 +69,17 @@ public sealed class TopologyPage : PageBase
         TopologyBuilder.Layout(_graph, _canvas.Width, await builder.LoadLayoutAsync(Project.Id));
         _canvas.Height = Math.Max(700, _graph.Nodes.Select(n => n.Y).DefaultIfEmpty(0).Max() + 140);
         Draw();
+        if (!_fitted) { _fitted = true; _ = Dispatcher.BeginInvoke(Fit, System.Windows.Threading.DispatcherPriority.Loaded); }
+    }
+
+    /// <summary>Scales the drawing so the whole topology fits the visible area.</summary>
+    void Fit()
+    {
+        if (_graph == null || _graph.Nodes.Count == 0 || _scroll.ViewportWidth <= 0) return;
+        var w = _graph.Nodes.Max(n => n.X) + 120; var h = _graph.Nodes.Max(n => n.Y) + 60;
+        var s = Math.Clamp(Math.Min(_scroll.ViewportWidth / w, _scroll.ViewportHeight / h), 0.3, 1.0);
+        _zoom.ScaleX = _zoom.ScaleY = s;
+        _scroll.ScrollToHome();
     }
 
     void Draw()

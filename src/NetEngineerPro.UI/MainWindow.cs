@@ -281,6 +281,8 @@ public sealed class MainWindow : Window
         tab.Header = header;
         _tabs.Items.Add(tab);
         _tabs.SelectedItem = tab;
+        // Keep the tab strip usable: close the least recently added tabs beyond 10.
+        while (_tabs.Items.Count > 10 && _tabs.Items[0] is TabItem oldest && oldest != tab) CloseTab(oldest);
         SyncNav(page.Key);
         _ = page.RefreshAsync();
         return page;

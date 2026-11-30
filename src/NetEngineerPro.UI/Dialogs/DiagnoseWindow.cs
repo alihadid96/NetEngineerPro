@@ -137,7 +137,9 @@ public sealed class DiagnoseWindow : DialogBase
         if (r.CableTest != null) hs.Children.Add(Ui.Text($"Cable diagnostic: {string.Join(", ", r.CableTest.Pairs.Select(p => $"Pair {p.Pair} {p.Status}{(p.FaultDistanceMeters is { } f ? $" at {f:0} m" : p.LengthMeters is { } l ? $" {l:0} m" : "")}"))}", 13));
         else hs.Children.Add(Ui.Text($"Cable diagnostic: {(r.CableSupport?.CanRun == true ? "not run" : "not available")} — {r.CableSupport?.Explanation}", 13, false, "TextMuted", true));
         if (prim.FaultDistanceMeters is { } fd) hs.Children.Add(Ui.Text($"Estimated fault distance: {fd:0} meters from switch", 14, true, "Warn"));
-        hs.Children.Add(Ui.Text($"Verdict: {a.StatusLabel}", 15, true, a.VisualState is PortVisualState.ConfirmedFault ? "Error" : a.VisualState is PortVisualState.SuspectedFault or PortVisualState.HighErrors ? "Warn" : "Ok"));
+        var problem = prim.Problem is not (ProblemType.Healthy or ProblemType.UnknownCause);
+        hs.Children.Add(Ui.Text(problem ? $"Verdict: {Labels.Problem(prim.Problem)} — {Labels.Confidence(prim.Confidence)} (port state: {a.StatusLabel})" : $"Verdict: {a.StatusLabel}", 15, true,
+            a.VisualState is PortVisualState.ConfirmedFault || problem && prim.Severity <= Severity.Major ? "Error" : problem && prim.Severity == Severity.Minor ? "Warn" : a.VisualState is PortVisualState.SuspectedFault or PortVisualState.HighErrors ? "Warn" : "Ok", true));
         head.Child = hs;
         _result.Children.Add(head);
         foreach (var d in a.Diagnoses)
