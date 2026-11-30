@@ -6,6 +6,7 @@ using Lextm.SharpSnmpLib.Security;
 using NetEngineerPro.Core.Protocols;
 using NetEngineerPro.Core.Services;
 using SnmpVersionCode = Lextm.SharpSnmpLib.VersionCode;
+using SnmpException = NetEngineerPro.Core.Protocols.SnmpException;
 
 namespace NetEngineerPro.Infrastructure.Snmp;
 
