@@ -104,6 +104,7 @@ public sealed class MainWindow : Window
     UIElement Build()
     {
         foreach (var e in new FrameworkElement[] { _tabs, _nav, _projects, _toast, _monitor, _simBanner, _modeButton, _popup }) Detach(e);
+        if (Content is Grid old) old.ColumnDefinitions.Clear();
         var root = new Grid();
         root.ColumnDefinitions.Add(_navCol);
         root.ColumnDefinitions.Add(new ColumnDefinition());
