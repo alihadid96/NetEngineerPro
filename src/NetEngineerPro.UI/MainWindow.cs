@@ -215,8 +215,8 @@ public sealed class MainWindow : Window
         _tabs.Items.Clear();
         FlowDirection = Loc.Flow;
         Content = Build();
-        foreach (var k in open) Open(k!);
-        Open(selected);
+        foreach (var k in open.Where(k => Items.Any(i => i.Key == k))) Open(k!);
+        Open(Items.Any(i => i.Key == selected) ? selected : "dashboard");
         _ = LoadProjectsAsync();
     }
 
