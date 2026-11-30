@@ -88,7 +88,7 @@ public sealed class FrontPanel : StackPanel
         b.SetResourceReference(Border.BackgroundProperty, StateBrush(a.VisualState));
         b.SetResourceReference(Border.BorderBrushProperty, "Chassis");
         var g = new Grid();
-        var num = new TextBlock { Text = p.PortNumber.ToString(), FontSize = 11, FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 1, 0, 0), Foreground = Brushes.White };
+        var num = new TextBlock { Text = p.MediaType == PortMediaType.Management ? "MG" : p.PortNumber.ToString(), FontSize = 11, FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 1, 0, 0), Foreground = Brushes.White };
         var sym = new TextBlock { Text = StateSymbol(a.VisualState), FontSize = 11, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 1), Foreground = Brushes.White };
         g.Children.Add(num); g.Children.Add(sym);
         var icons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom };

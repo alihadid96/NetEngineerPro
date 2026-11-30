@@ -196,6 +196,8 @@ public static class SmokeRunner
             var dv = new DrawingVisual();
             using (var dc = dv.RenderOpen())
             {
+                // The window applies the right-to-left mirror; a VisualBrush of its content does not, so mirror it here.
+                if (w.FlowDirection == FlowDirection.RightToLeft) dc.PushTransform(new MatrixTransform(-1, 0, 0, 1, el.ActualWidth, 0));
                 var bg = w.Background ?? Brushes.White;
                 dc.DrawRectangle(bg, null, new Rect(0, 0, el.ActualWidth, el.ActualHeight));
                 dc.DrawRectangle(new VisualBrush(el), null, new Rect(0, 0, el.ActualWidth, el.ActualHeight));
