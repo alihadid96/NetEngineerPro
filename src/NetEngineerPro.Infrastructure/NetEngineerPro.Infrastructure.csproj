@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\NetEngineerPro.Core\NetEngineerPro.Core.csproj" />
+    <ProjectReference Include="..\NetEngineerPro.Security\NetEngineerPro.Security.csproj" />
+    <ProjectReference Include="..\NetEngineerPro.Database\NetEngineerPro.Database.csproj" />
+    <ProjectReference Include="..\NetEngineerPro.Diagnostics\NetEngineerPro.Diagnostics.csproj" />
+    <ProjectReference Include="..\NetEngineerPro.Discovery\NetEngineerPro.Discovery.csproj" />
+    <ProjectReference Include="..\NetEngineerPro.Monitoring\NetEngineerPro.Monitoring.csproj" />
+    <ProjectReference Include="..\NetEngineerPro.Simulation\NetEngineerPro.Simulation.csproj" />
+    <ProjectReference Include="..\NetEngineerPro.Topology\NetEngineerPro.Topology.csproj" />
+    <ProjectReference Include="..\NetEngineerPro.Reporting\NetEngineerPro.Reporting.csproj" />
+    <ProjectReference Include="..\NetEngineerPro.AI\NetEngineerPro.AI.csproj" />
+    <ProjectReference Include="..\NetEngineerPro.Vendors.Huawei\NetEngineerPro.Vendors.Huawei.csproj" />
+    <ProjectReference Include="..\NetEngineerPro.Vendors.Cisco\NetEngineerPro.Vendors.Cisco.csproj" />
+    <ProjectReference Include="..\NetEngineerPro.Vendors.Aruba\NetEngineerPro.Vendors.Aruba.csproj" />
+    <ProjectReference Include="..\NetEngineerPro.Vendors.Netgear\NetEngineerPro.Vendors.Netgear.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Lextm.SharpSnmpLib" Version="12.*" />
+    <PackageReference Include="SSH.NET" Version="2024.*" />
+    <PackageReference Include="Serilog" Version="4.*" />
+    <PackageReference Include="Serilog.Sinks.File" Version="6.*" />
+    <PackageReference Include="ClosedXML" Version="0.105.*" />
+    <PackageReference Include="QuestPDF" Version="2025.*" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.*" />
+  </ItemGroup>
+</Project>

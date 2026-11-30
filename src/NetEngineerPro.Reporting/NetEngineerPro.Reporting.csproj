@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\NetEngineerPro.Core\NetEngineerPro.Core.csproj" />
+    <ProjectReference Include="..\NetEngineerPro.Diagnostics\NetEngineerPro.Diagnostics.csproj" />
+  </ItemGroup>
+</Project>

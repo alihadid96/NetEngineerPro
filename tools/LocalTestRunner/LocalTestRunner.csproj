@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Offline test runner: compiles the xUnit test sources against a tiny xUnit-compatible shim (no NuGet needed). CI uses real xUnit. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <NoWarn>$(NoWarn);xUnit1013;CS8602;CS8604</NoWarn>
+    <DefineConstants>$(DefineConstants);LOCAL_RUNNER</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\tests\NetEngineerPro.Tests\*.cs" />
+    <ProjectReference Include="..\..\src\NetEngineerPro.Core\NetEngineerPro.Core.csproj" />
+    <ProjectReference Include="..\..\src\NetEngineerPro.Security\NetEngineerPro.Security.csproj" />
+    <ProjectReference Include="..\..\src\NetEngineerPro.Diagnostics\NetEngineerPro.Diagnostics.csproj" />
+    <ProjectReference Include="..\..\src\NetEngineerPro.Discovery\NetEngineerPro.Discovery.csproj" />
+    <ProjectReference Include="..\..\src\NetEngineerPro.Monitoring\NetEngineerPro.Monitoring.csproj" />
+    <ProjectReference Include="..\..\src\NetEngineerPro.Simulation\NetEngineerPro.Simulation.csproj" />
+    <ProjectReference Include="..\..\src\NetEngineerPro.Topology\NetEngineerPro.Topology.csproj" />
+    <ProjectReference Include="..\..\src\NetEngineerPro.AI\NetEngineerPro.AI.csproj" />
+    <ProjectReference Include="..\..\src\NetEngineerPro.Reporting\NetEngineerPro.Reporting.csproj" />
+    <ProjectReference Include="..\..\src\NetEngineerPro.Vendors.Huawei\NetEngineerPro.Vendors.Huawei.csproj" />
+    <ProjectReference Include="..\..\src\NetEngineerPro.Vendors.Cisco\NetEngineerPro.Vendors.Cisco.csproj" />
+    <ProjectReference Include="..\..\src\NetEngineerPro.Vendors.Aruba\NetEngineerPro.Vendors.Aruba.csproj" />
+    <ProjectReference Include="..\..\src\NetEngineerPro.Vendors.Netgear\NetEngineerPro.Vendors.Netgear.csproj" />
+  </ItemGroup>
+</Project>

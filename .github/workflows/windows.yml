@@ -1,0 +1,163 @@
+name: Windows build, test, installer and release
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  VERSION: 1.0.${{ github.run_number }}
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore NetEngineerPro.sln
+
+      - name: Build
+        run: dotnet build NetEngineerPro.sln -c Release --no-restore -p:Version=${{ env.VERSION }}
+
+      - name: Unit, scenario and database tests
+        shell: pwsh
+        run: |
+          dotnet test tests/NetEngineerPro.Tests/NetEngineerPro.Tests.csproj -c Release --no-build --logger "trx;LogFileName=tests.trx" --results-directory TestResults
+          $code = $LASTEXITCODE
+          $trx = Get-ChildItem TestResults -Filter *.trx -Recurse | Select-Object -First 1
+          if ($trx) {
+            [xml]$x = Get-Content $trx.FullName
+            $c = $x.TestRun.ResultSummary.Counters
+            "### Tests: $($c.passed) passed, $($c.failed) failed, $($c.total) total" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+            foreach ($r in $x.TestRun.Results.UnitTestResult | Where-Object { $_.outcome -eq 'Failed' }) {
+              "- ❌ $($r.testName)" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+              Write-Host "::error title=Test failed::$($r.testName): $($r.Output.ErrorInfo.Message -replace "`r?`n",' ')"
+            }
+          }
+          exit $code
+
+      - name: Publish application and service (self-contained win-x64)
+        shell: pwsh
+        run: |
+          dotnet publish src/NetEngineerPro.UI/NetEngineerPro.UI.csproj -c Release -r win-x64 --self-contained true -o publish/app -p:Version=${{ env.VERSION }}
+          dotnet publish src/NetEngineerPro.WindowsService/NetEngineerPro.WindowsService.csproj -c Release -r win-x64 --self-contained true -o publish/app -p:Version=${{ env.VERSION }}
+          if (!(Test-Path publish/app/NetEngineerPro.exe)) { throw "NetEngineerPro.exe missing" }
+          if (!(Test-Path publish/app/NetEngineerPro.Service.exe)) { throw "NetEngineerPro.Service.exe missing" }
+
+      - name: Build MSI installer (WiX)
+        shell: pwsh
+        run: |
+          dotnet build installer/NetEngineerPro.Installer.wixproj -c Release -p:PublishDir="$PWD\publish\app" -p:ProductVersion=${{ env.VERSION }} -o dist
+          Get-ChildItem dist
+          $msi = Get-ChildItem dist -Filter *.msi -Recurse | Select-Object -First 1
+          if (!$msi) { throw "MSI not produced" }
+          Copy-Item $msi.FullName "dist/NetEngineerPro-Setup-${{ env.VERSION }}-x64.msi"
+
+      - name: Build portable ZIP
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force portable/NetEngineerPro | Out-Null
+          Copy-Item publish/app/* portable/NetEngineerPro -Recurse
+          "Portable mode: data is stored in the 'data' folder next to NetEngineerPro.exe. The monitoring service is not installed in portable mode; monitoring runs while the application is open." | Out-File portable/NetEngineerPro/portable.flag -Encoding utf8
+          Compress-Archive -Path portable/NetEngineerPro -DestinationPath "dist/NetEngineerPro-Portable-${{ env.VERSION }}-x64.zip" -Force
+
+      - name: Smoke test (demo network, all modules, screenshots)
+        shell: pwsh
+        run: |
+          $shots = "$PWD\shots"; New-Item -ItemType Directory -Force $shots | Out-Null
+          $result = "$PWD\smoke.txt"; if (Test-Path $result) { Remove-Item $result }
+          $env:NETENGINEERPRO_HOME = "$env:RUNNER_TEMP\nep-smoke"
+          $p = Start-Process -FilePath "portable\NetEngineerPro\NetEngineerPro.exe" -ArgumentList "--smoke `"$result`" --shots `"$shots`"" -PassThru
+          if (!$p.WaitForExit(900000)) { $p.Kill(); "TIMEOUT" | Out-File -Append $result }
+          Write-Host "Exit code: $($p.ExitCode)"
+          if (Test-Path $result) { Get-Content $result } else { Write-Host "::error::No smoke result file" }
+          Copy-Item "$env:NETENGINEERPRO_HOME\logs" "$shots\logs" -Recurse -ErrorAction SilentlyContinue
+          "### Smoke test" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          '```' | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          if (Test-Path $result) { Get-Content $result | Out-File -Append $env:GITHUB_STEP_SUMMARY }
+          '```' | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          if (!(Test-Path $result) -or !(Select-String -Path $result -Pattern "DONE OK" -Quiet)) {
+            foreach ($l in (Get-Content $result -ErrorAction SilentlyContinue | Where-Object { $_ -match '^FAIL|ERROR' })) { Write-Host "::error title=Smoke::$l" }
+            exit 1
+          }
+
+      - name: Upload screenshots and smoke artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-screenshots
+          path: |
+            shots
+            smoke.txt
+          if-no-files-found: ignore
+
+      - name: Publish screenshots to the ci-screenshots prerelease
+        if: always() && github.event_name != 'pull_request'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if (!(Test-Path shots)) { exit 0 }
+          gh release view ci-screenshots 2>$null
+          if ($LASTEXITCODE -ne 0) { gh release create ci-screenshots --prerelease --title "CI screenshots" --notes "Latest smoke-test screenshots and exported reports from the simulated demo network." --target $env:GITHUB_SHA }
+          $files = Get-ChildItem shots -File | Where-Object { $_.Extension -in '.png','.pdf','.html','.xlsx','.csv' } | ForEach-Object { $_.FullName }
+          if (Test-Path smoke.txt) { $files += (Resolve-Path smoke.txt).Path }
+          if ($files.Count -gt 0) { gh release upload ci-screenshots @files --clobber }
+
+      - name: MSI install / service / uninstall test
+        shell: pwsh
+        run: |
+          $msi = (Resolve-Path "dist/NetEngineerPro-Setup-${{ env.VERSION }}-x64.msi").Path
+          $p = Start-Process msiexec.exe -ArgumentList "/i `"$msi`" /qn /norestart /l*v install.log" -Wait -PassThru
+          Write-Host "Install exit code: $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { Get-Content install.log -Tail 80; exit 1 }
+          if (!(Test-Path "C:\Program Files\NetEngineer Pro\NetEngineerPro.exe")) { throw "Application not installed" }
+          $svc = Get-Service NetEngineerPro -ErrorAction Stop
+          Write-Host "Service: $($svc.Status) / $($svc.StartType)"
+          Start-Sleep -Seconds 20
+          $svc.Refresh(); Write-Host "Service after 20 s: $($svc.Status)"
+          if ($svc.Status -ne 'Running') { Get-ChildItem "$env:ProgramData\NetEngineerPro\logs" -ErrorAction SilentlyContinue | ForEach-Object { Get-Content $_.FullName -Tail 40 }; throw "Service is not running" }
+          $p = Start-Process msiexec.exe -ArgumentList "/x `"$msi`" /qn /norestart /l*v uninstall.log" -Wait -PassThru
+          Write-Host "Uninstall exit code: $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { Get-Content uninstall.log -Tail 80; exit 1 }
+          if (Get-Service NetEngineerPro -ErrorAction SilentlyContinue) { throw "Service still present after uninstall" }
+          "### MSI install, service start and uninstall: OK" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: |
+            dist/NetEngineerPro-Setup-*.msi
+            dist/NetEngineerPro-Portable-*.zip
+
+      - name: Create release
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "v${{ env.VERSION }}"
+          $notes = @"
+          NetEngineer Pro $tag (Windows 10/11 x64)
+
+          - **NetEngineerPro-Setup-${{ env.VERSION }}-x64.msi** — installer with the background monitoring service (recommended).
+          - **NetEngineerPro-Portable-${{ env.VERSION }}-x64.zip** — portable edition (no installation; data stored next to the app; monitoring runs while the app is open).
+
+          Supported manufacturers: Huawei, Cisco, Aruba, NETGEAR. Hardware compatibility is listed in Settings → Compatibility; families are marked "not yet verified" until tested on real equipment.
+          The first start opens the setup wizard; a clearly labelled simulated demo network is available for evaluation.
+          Screenshots of this build: see the ci-screenshots prerelease.
+          "@
+          gh release create $tag "dist/NetEngineerPro-Setup-${{ env.VERSION }}-x64.msi" "dist/NetEngineerPro-Portable-${{ env.VERSION }}-x64.zip" --title "NetEngineer Pro ${{ env.VERSION }}" --notes $notes --target $env:GITHUB_SHA

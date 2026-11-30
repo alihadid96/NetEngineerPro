@@ -1,0 +1,78 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="NetEngineer Pro" Manufacturer="Ali Hadid" Version="$(var.ProductVersion)"
+           UpgradeCode="5B0E7C1A-7F2D-4C2E-9C5B-3A6D1E8F4B21" Scope="perMachine" Compressed="yes" Language="1033">
+    <SummaryInformation Description="NetEngineer Pro — switch monitoring, diagnostics and management for Huawei, Cisco, Aruba and NETGEAR" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of NetEngineer Pro is already installed." Schedule="afterInstallInitialize" />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="AppIcon" SourceFile="..\assets\app.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/alihadid96/NetEngineerPro" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/alihadid96/NetEngineerPro/tree/main/docs" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="NetEngineer Pro" />
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="StartMenuDir" Name="NetEngineer Pro" />
+    </StandardDirectory>
+    <StandardDirectory Id="DesktopFolder" />
+
+    <!-- Application files (everything published except the service executable, which is authored explicitly below). -->
+    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+      <Files Include="$(var.PublishDir)\**">
+        <Exclude Files="$(var.PublishDir)\NetEngineerPro.Service.exe" />
+        <Exclude Files="$(var.PublishDir)\NetEngineerPro.exe" />
+        <Exclude Files="$(var.PublishDir)\portable.flag" />
+      </Files>
+      <Component Id="MainExe" Guid="*">
+        <File Id="NetEngineerProExe" Source="$(var.PublishDir)\NetEngineerPro.exe" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <ComponentGroup Id="Shortcuts">
+      <Component Id="StartMenuShortcut" Directory="StartMenuDir" Guid="*">
+        <Shortcut Id="StartMenuApp" Name="NetEngineer Pro" Description="Switch monitoring and diagnostics" Target="[INSTALLFOLDER]NetEngineerPro.exe" WorkingDirectory="INSTALLFOLDER" Icon="AppIcon" />
+        <RemoveFolder Id="RemoveStartMenuDir" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\NetEngineerPro" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+      <Component Id="DesktopShortcutComp" Directory="DesktopFolder" Guid="*">
+        <Shortcut Id="DesktopApp" Name="NetEngineer Pro" Target="[INSTALLFOLDER]NetEngineerPro.exe" WorkingDirectory="INSTALLFOLDER" Icon="AppIcon" />
+        <RegistryValue Root="HKCU" Key="Software\NetEngineerPro" Name="DesktopShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <!-- Background monitoring service (LocalSystem, automatic start). Data in %ProgramData%\NetEngineerPro is kept on uninstall. -->
+    <ComponentGroup Id="ServiceFiles" Directory="INSTALLFOLDER">
+      <Component Id="ServiceExe" Guid="*">
+        <File Id="NetEngineerProServiceExe" Source="$(var.PublishDir)\NetEngineerPro.Service.exe" KeyPath="yes" />
+        <ServiceInstall Id="NetEngineerProService" Name="NetEngineerPro" DisplayName="NetEngineer Pro Monitoring"
+                        Description="Background polling, alarms, configuration backups and health scans for NetEngineer Pro."
+                        Type="ownProcess" Start="auto" ErrorControl="normal" Account="LocalSystem" Vital="yes">
+          <ServiceConfig DelayedAutoStart="yes" OnInstall="yes" OnReinstall="yes" />
+        </ServiceInstall>
+        <ServiceControl Id="NetEngineerProServiceControl" Name="NetEngineerPro" Start="install" Stop="both" Remove="uninstall" Wait="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <Feature Id="Main" Title="NetEngineer Pro" Description="Desktop application" Level="1" AllowAbsent="no" ConfigurableDirectory="INSTALLFOLDER">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentGroupRef Id="Shortcuts" />
+    </Feature>
+    <Feature Id="Service" Title="Monitoring service" Description="Windows service that keeps monitoring when the application is closed (recommended)." Level="1">
+      <ComponentGroupRef Id="ServiceFiles" />
+    </Feature>
+
+    <ui:WixUI Id="WixUI_FeatureTree" InstallDirectory="INSTALLFOLDER" />
+    <WixVariable Id="WixUILicenseRtf" Value="license.rtf" />
+
+    <!-- Launch the application after an interactive install. -->
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch NetEngineer Pro" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <CustomAction Id="LaunchApp" Directory="INSTALLFOLDER" ExeCommand="&quot;[INSTALLFOLDER]NetEngineerPro.exe&quot;" Return="asyncNoWait" Impersonate="yes" />
+    <UI>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchApp" Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 and NOT Installed" />
+    </UI>
+  </Package>
+</Wix>

@@ -1,0 +1,68 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <SolidColorBrush x:Key="Bg" Color="#F3F5F8" />
+  <Color x:Key="BgColor">#F3F5F8</Color>
+  <SolidColorBrush x:Key="Surface" Color="#FFFFFF" />
+  <Color x:Key="SurfaceColor">#FFFFFF</Color>
+  <SolidColorBrush x:Key="Surface2" Color="#EEF2F7" />
+  <Color x:Key="Surface2Color">#EEF2F7</Color>
+  <SolidColorBrush x:Key="BorderC" Color="#D8DEE8" />
+  <Color x:Key="BorderCColor">#D8DEE8</Color>
+  <SolidColorBrush x:Key="Text" Color="#1B2330" />
+  <Color x:Key="TextColor">#1B2330</Color>
+  <SolidColorBrush x:Key="TextMuted" Color="#5B6676" />
+  <Color x:Key="TextMutedColor">#5B6676</Color>
+  <SolidColorBrush x:Key="Accent" Color="#0B5CAD" />
+  <Color x:Key="AccentColor">#0B5CAD</Color>
+  <SolidColorBrush x:Key="AccentHover" Color="#094A8C" />
+  <Color x:Key="AccentHoverColor">#094A8C</Color>
+  <SolidColorBrush x:Key="AccentText" Color="#FFFFFF" />
+  <Color x:Key="AccentTextColor">#FFFFFF</Color>
+  <SolidColorBrush x:Key="Ok" Color="#1D7A3A" />
+  <Color x:Key="OkColor">#1D7A3A</Color>
+  <SolidColorBrush x:Key="Warn" Color="#A86400" />
+  <Color x:Key="WarnColor">#A86400</Color>
+  <SolidColorBrush x:Key="Error" Color="#B3261E" />
+  <Color x:Key="ErrorColor">#B3261E</Color>
+  <SolidColorBrush x:Key="Info" Color="#0B5CAD" />
+  <Color x:Key="InfoColor">#0B5CAD</Color>
+  <SolidColorBrush x:Key="NavBg" Color="#0F2744" />
+  <Color x:Key="NavBgColor">#0F2744</Color>
+  <SolidColorBrush x:Key="NavText" Color="#C9D6E6" />
+  <Color x:Key="NavTextColor">#C9D6E6</Color>
+  <SolidColorBrush x:Key="NavSelected" Color="#1E4E86" />
+  <Color x:Key="NavSelectedColor">#1E4E86</Color>
+  <SolidColorBrush x:Key="NavHover" Color="#183A63" />
+  <Color x:Key="NavHoverColor">#183A63</Color>
+  <SolidColorBrush x:Key="GridAlt" Color="#F7F9FC" />
+  <Color x:Key="GridAltColor">#F7F9FC</Color>
+  <SolidColorBrush x:Key="Selection" Color="#D6E6F8" />
+  <Color x:Key="SelectionColor">#D6E6F8</Color>
+  <SolidColorBrush x:Key="SimBanner" Color="#FFF3CD" />
+  <Color x:Key="SimBannerColor">#FFF3CD</Color>
+  <SolidColorBrush x:Key="SimBannerText" Color="#6B4E00" />
+  <Color x:Key="SimBannerTextColor">#6B4E00</Color>
+  <SolidColorBrush x:Key="PortConnected" Color="#22A447" />
+  <Color x:Key="PortConnectedColor">#22A447</Color>
+  <SolidColorBrush x:Key="PortDisconnected" Color="#A7B0BC" />
+  <Color x:Key="PortDisconnectedColor">#A7B0BC</Color>
+  <SolidColorBrush x:Key="PortFault" Color="#D93025" />
+  <Color x:Key="PortFaultColor">#D93025</Color>
+  <SolidColorBrush x:Key="PortSuspected" Color="#F28C28" />
+  <Color x:Key="PortSuspectedColor">#F28C28</Color>
+  <SolidColorBrush x:Key="PortErrors" Color="#E8C21C" />
+  <Color x:Key="PortErrorsColor">#E8C21C</Color>
+  <SolidColorBrush x:Key="PortDisabled" Color="#4A525C" />
+  <Color x:Key="PortDisabledColor">#4A525C</Color>
+  <SolidColorBrush x:Key="PortUnknown" Color="#D3D7DD" />
+  <Color x:Key="PortUnknownColor">#D3D7DD</Color>
+  <SolidColorBrush x:Key="Uplink" Color="#1A73E8" />
+  <Color x:Key="UplinkColor">#1A73E8</Color>
+  <SolidColorBrush x:Key="Poe" Color="#8E44AD" />
+  <Color x:Key="PoeColor">#8E44AD</Color>
+  <SolidColorBrush x:Key="Chassis" Color="#2B3440" />
+  <Color x:Key="ChassisColor">#2B3440</Color>
+  <SolidColorBrush x:Key="ChassisText" Color="#E8EDF3" />
+  <Color x:Key="ChassisTextColor">#E8EDF3</Color>
+  <SolidColorBrush x:Key="Input" Color="#FFFFFF" />
+  <Color x:Key="InputColor">#FFFFFF</Color>
+</ResourceDictionary>
