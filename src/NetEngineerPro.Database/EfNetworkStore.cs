@@ -257,14 +257,14 @@ public static class DatabaseInitializer
     {
         using var src = new SqliteConnection(connectionString);
         src.Open();
-        using var dst = new SqliteConnection($"Data Source={destinationPath}");
+        using var dst = new SqliteConnection($"Data Source={destinationPath};Pooling=False");
         dst.Open();
         src.BackupDatabase(dst);
     }
 
     public static bool CheckIntegrity(string sqlitePath, out string result)
     {
-        using var c = new SqliteConnection($"Data Source={sqlitePath};Mode=ReadOnly");
+        using var c = new SqliteConnection($"Data Source={sqlitePath};Mode=ReadOnly;Pooling=False");
         c.Open();
         using var cmd = c.CreateCommand();
         cmd.CommandText = "PRAGMA integrity_check;";
